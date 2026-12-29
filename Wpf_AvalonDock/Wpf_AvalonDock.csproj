@@ -4,8 +4,32 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+	<UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Images\address-book--pencil.png" />
+    <None Remove="Images\address-book-open.png" />
+    <None Remove="Images\alarm-clock-blue.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dirkster.AvalonDock" Version="5.0.0" />
+    <PackageReference Include="Dirkster.AvalonDock.Serializer.Xml" Version="5.0.0" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.Aero" Version="5.0.0" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.Arc" Version="5.0.0" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.Expression" Version="5.0.0" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.Metro" Version="5.0.0" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.VS" Version="5.0.0" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.VS2010" Version="5.0.0" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\address-book--pencil.png" />
+    <Resource Include="Images\address-book-open.png" />
+    <Resource Include="Images\alarm-clock-blue.png" />
+  </ItemGroup>
 
 </Project>
