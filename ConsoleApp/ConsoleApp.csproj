@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="if not exist &quot;D:\VS\VSPro\TestForAnything\ConsoleApp\DLL\&quot; mkdir &quot;D:\VS\VSPro\TestForAnything\ConsoleApp\DLL\&quot;&#xD;&#xA;xcopy &quot;$(TargetDir)$(TargetName).dll&quot; &quot;D:\VS\VSPro\TestForAnything\ConsoleApp\DLL&quot; /Y" />
+    <Exec Command="if not exist &quot;$(ProjectDir)DLL\&quot; mkdir &quot;$(ProjectDir)DLL\&quot;&#xD;&#xA;xcopy &quot;$(TargetDir)$(TargetName).dll&quot; &quot;$(ProjectDir)DLL\&quot; /Y" />
   </Target>
 
   <ItemGroup>
