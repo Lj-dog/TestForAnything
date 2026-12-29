@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>新窗口、下载与打印报表测试页</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    body { margin: 0; padding: 18px; background: #ffffff; color: #0f172a; }
+    .box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #f8fafc; }
+    h2 { margin: 0 0 8px; font-size: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    a.btn, button { display: inline-block; text-decoration: none; background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    button.green { background: #059669; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #fff; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; font-size: 13px; }
+    th { background: #eff6ff; color: #1e3a8a; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>1. 触发新窗口请求（NewWindowRequested）</h2>
+    <div class="row">
+      <a class="btn" href="https://appassets.example/interop.html" target="_blank">target="_blank" 打开离线页（测策略 1 / 2）</a>
+      <button onclick="window.open('https://appassets.example/basic-nav.html', '_blank', 'width=860,height=600')">window.open() 打开基础页（测策略 1 / 2）</button>
+      <a class="btn" style="background:#7c3aed;" href="https://learn.microsoft.com/microsoft-edge/webview2/" target="_blank">外部链接（专测策略 3：系统默认浏览器打开）</a>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>2. 触发文件下载（DownloadStarting）</h2>
+    <div class="row">
+      <button class="green" onclick="triggerBlobDownload()">下载示例报表 (CSV)</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>3. 示例业务报表（用于测试截图 CapturePreviewAsync 与导出 PDF）</h2>
+    <table>
+      <thead>
+        <tr><th>模块</th><th>推荐方案</th><th>适用场景</th><th>状态</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>JS ↔ C# 通信</td><td>PostWebMessageAsJson</td><td>混合架构高频双向事件</td><td>已验证</td></tr>
+        <tr><td>离线资源加载</td><td>SetVirtualHostNameToFolderMapping</td><td>打包 Vue/React 本地 SPA</td><td>已验证</td></tr>
+        <tr><td>WPF 空域问题</td><td>WebView2CompositionControl / Popup / 截图占位</td><td>浮层、遮罩、圆角与动画</td><td>已验证</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    function triggerBlobDownload() {
+      const csv = "\uFEFF模块,场景,说明\nWebView2,DownloadStarting,由 WPF 接管并重定向保存路径\nWebView2,PrintToPdfAsync,无弹窗静默导出 PDF\n";
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "webview2-report.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+  </script>
+</body>
+</html>

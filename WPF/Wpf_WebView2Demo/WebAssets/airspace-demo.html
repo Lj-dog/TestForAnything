@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>空域对比测试页</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      color: #fff;
+      background: linear-gradient(135deg, #1d4ed8 0%, #7c3aed 50%, #0f766e 100%);
+      background-size: 200% 200%;
+      animation: bgShift 8s ease infinite;
+    }
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+    .tile { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; padding: 14px; backdrop-filter: blur(4px); }
+    button { background: #fff; color: #1e3a8a; border: none; border-radius: 6px; padding: 8px 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    input { width: 100%; padding: 8px; border-radius: 6px; border: none; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h2 style="margin:0 0 6px;">WebView2 网页内容区域（高对比度动态背景）</h2>
+  <p style="margin:0; opacity:0.9; font-size:13px;">
+    请观察 WPF 红色浮层/模态框是否能正常盖住本区域，以及拖动旋转/透明度滑块时的视觉变化。
+  </p>
+
+  <div class="grid">
+    <div class="tile">
+      <strong>页面交互测试</strong>
+      <div>点击次数：<span id="cnt">0</span></div>
+      <button onclick="document.getElementById('cnt').textContent = ++window._c">点我测试网页响应</button>
+    </div>
+    <div class="tile">
+      <strong>输入框焦点测试</strong>
+      <input placeholder="在网页里输入文字测试键盘与合成控件输入..." />
+    </div>
+  </div>
+
+  <script>window._c = 0;</script>
+</body>
+</html>

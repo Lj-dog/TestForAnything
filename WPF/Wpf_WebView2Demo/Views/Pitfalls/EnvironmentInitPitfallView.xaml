@@ -1,0 +1,58 @@
+<UserControl x:Class="Demo.Views.Pitfalls.EnvironmentInitPitfallView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource PitfallBannerStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="经典坑 2：UserDataFolder 权限崩溃、Environment 参数冲突与 Source 隐式初始化竞态" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0,4,0,0"
+                           Text="高频线上事故三连击：(1) 不指定 UserDataFolder 安装到 C:\Program Files\ 后无写权限直接崩溃；(2) 同目录创建两个参数不同的 Environment 报 0x8007139F；(3) XAML 写了 Source 又调 EnsureCoreWebView2Async(customEnv) 触发竞态异常。点击下方按钮可安全复现真实异常！" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource DemoCardStyle}" Padding="10" Margin="0,0,0,8">
+            <WrapPanel>
+                <Button Content="复现坑 A：只读目录无权限 (Program Files)" Style="{StaticResource DangerButtonStyle}" Margin="0,0,8,6" Click="BtnPitfallPermission_Click" />
+                <Button Content="复现坑 B：同目录不同 EnvironmentOptions 冲突" Style="{StaticResource DangerButtonStyle}" Margin="0,0,8,6" Click="BtnPitfallEnvMismatch_Click" />
+                <Button Content="复现坑 C：Source 隐式初始化竞态" Style="{StaticResource DangerButtonStyle}" Margin="0,0,8,6" Click="BtnPitfallSourceRace_Click" />
+                <Button Content="最佳实践：全局单例 Environment 初始化" Style="{StaticResource SuccessButtonStyle}" Margin="0,0,8,6" Click="BtnBestPractice_Click" />
+                <Button Content="清空日志" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6" Click="BtnClear_Click" />
+            </WrapPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.2*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource DemoCardStyle}" Padding="0">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Background="#1E293B" Padding="10,7">
+                        <TextBlock Text="实时异常捕获与诊断日志" Foreground="White" FontWeight="SemiBold" />
+                    </Border>
+                    <TextBox x:Name="TxtLog" Style="{StaticResource LogBoxStyle}" />
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource DemoCardStyle}" Padding="8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="正确初始化演示区（复用全局单例 Environment）" Style="{StaticResource GroupHeaderStyle}" />
+                    <Grid x:Name="DemoHost" Background="#F8FAFC">
+                        <TextBlock x:Name="TxtHostHint" Text="点击上方「最佳实践」按钮在此创建复用全局 Environment 的 WebView2"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   TextWrapping="Wrap" Margin="16" Foreground="{StaticResource TextMutedBrush}" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>基础导航与安全配置演示页</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    body { margin: 0; padding: 18px; background: #f8fafc; color: #0f172a; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    h2 { margin: 0 0 8px; font-size: 16px; color: #1e3a8a; }
+    p { margin: 0 0 10px; font-size: 13px; color: #475569; line-height: 1.5; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    a.link-btn {
+      display: inline-block; text-decoration: none;
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 600;
+    }
+    a.link-btn:hover { background: #dbeafe; }
+    button {
+      background: #2563eb; color: #fff; border: none; border-radius: 6px;
+      padding: 7px 12px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    button:hover { background: #1d4ed8; }
+    ul { margin: 0; padding-left: 18px; font-size: 13px; color: #334155; line-height: 1.7; }
+    code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12px; }
+    #msgBox {
+      margin-top: 8px; background: #0f172a; color: #a7f3d0; padding: 8px 10px;
+      border-radius: 6px; font-family: Consolas, monospace; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>1. 超链接状态栏 & 前进/后退历史栈测试 <span id="pageTag" style="font-size:12px; color:#059669;"></span></h2>
+    <p>把鼠标悬停在下方任意蓝色链接上，观察浏览器左下角是否浮出网址预览条（对应顶部「显示左下角链接状态栏」复选框）。点击站内子页链接后，再点顶部 <code>← 后退</code> / <code>前进 →</code> 验证导航历史。</p>
+    <div class="links">
+      <a class="link-btn" href="https://appassets.example/basic-nav.html?page=2">跳转到站内子页 (?page=2)</a>
+      <a class="link-btn" href="https://appassets.example/window-download.html">跳转到报表测试页</a>
+      <a class="link-btn" href="https://appassets.example/basic-nav.html#section-settings">跳到本页锚点 (#section-settings)</a>
+      <a class="link-btn" href="https://learn.microsoft.com/microsoft-edge/webview2/" target="_self">外链示例：Microsoft WebView2 文档</a>
+    </div>
+  </div>
+
+  <div class="card" id="section-settings">
+    <h2>2. CoreWebView2.Settings 实时开关自测清单</h2>
+    <ul>
+      <li><b>允许 DevTools (F12)</b>：取消勾选后，按 <code>F12</code> 或 <code>Ctrl+Shift+I</code> 无法打开开发者工具。</li>
+      <li><b>允许默认右键菜单</b>：取消勾选后，在页面空白处右键不会弹出「检查 / 刷新 / 打印」菜单。</li>
+      <li><b>允许 Ctrl+滚轮缩放</b>：取消勾选后，按住 <code>Ctrl</code> 滚动鼠标滚轮不会改变页面比例。</li>
+      <li><b>显示左下角链接状态栏</b>：勾选后，鼠标悬停到上方任意 <code>&lt;a&gt;</code> 链接，左下角会出现目标 URL 状态条。</li>
+      <li><b>允许浏览器内置快捷键</b>：取消勾选后，<code>Ctrl+F</code> 查找、<code>Ctrl+P</code> 打印、<code>F5</code> 刷新将被禁用。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>3. 事件触发与 MVVM 消息回显测试</h2>
+    <div class="links">
+      <button onclick="changeDocTitle()">修改页面标题（触发 DocumentTitleChanged）</button>
+      <a class="link-btn" href="https://appassets.example/basic-nav.html">回到初始页 (?page=1)</a>
+    </div>
+    <div id="msgBox">等待来自 C# / ViewModel 的 WebMessage...</div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const pageNo = params.get('page') || '1';
+    document.getElementById('pageTag').textContent = `[当前第 ${pageNo} 页]`;
+
+    function changeDocTitle() {
+      const next = `基础导航页 - 已更新 @ ${new Date().toLocaleTimeString()}`;
+      document.title = next;
+    }
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (event) => {
+        document.getElementById('msgBox').textContent =
+          `[${new Date().toLocaleTimeString()}] 收到 WebMessage: ${JSON.stringify(event.data)}`;
+      });
+    }
+  </script>
+</body>
+</html>

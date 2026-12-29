@@ -1,0 +1,38 @@
+<UserControl x:Class="Demo.Views.Classic.VirtualHostAndInterceptView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="130" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource InfoBannerStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="经典用法 3：本地离线资源托管（虚拟主机）与 WebResourceRequested 请求拦截" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0,4,0,0"
+                           Text="适用场景：打包 Vue/React/SPA 离线前端资源（彻底解决 file:// 下 ES Module 与 Fetch 的 CORS 限制）、无需占用本地端口即可实现虚拟后端 API、给所有请求自动注入鉴权 Header、屏蔽受限资源。" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource DemoCardStyle}" Padding="10" Margin="0,0,0,8">
+            <WrapPanel VerticalAlignment="Center">
+                <CheckBox x:Name="ChkInterceptApi" Content="拦截 /api/system-info 并由 C# 构造 JSON 响应" IsChecked="True" Margin="0,0,16,0" VerticalAlignment="Center" />
+                <CheckBox x:Name="ChkBlockSecret" Content="拦截 /blocked/* 并返回 403 Forbidden" IsChecked="True" Margin="0,0,16,0" VerticalAlignment="Center" />
+                <CheckBox x:Name="ChkInjectHeader" Content="自动注入 X-WPF-Client Header" IsChecked="True" Margin="0,0,16,0" VerticalAlignment="Center" />
+                <Button Content="重新加载 SPA" Style="{StaticResource SecondaryButtonStyle}" Click="BtnReload_Click" />
+            </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource DemoCardStyle}" Padding="0" Margin="0,0,0,8">
+            <wv2:WebView2 x:Name="Browser" />
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource DemoCardStyle}" Padding="0">
+            <TextBox x:Name="TxtLog" Style="{StaticResource LogBoxStyle}" />
+        </Border>
+    </Grid>
+</UserControl>

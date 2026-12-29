@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Runtime 检测与崩溃恢复测试页</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    body { margin: 0; padding: 20px; background: #f8fafc; color: #0f172a; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .status-row { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 4px #d1fae5; }
+    .clock { font-size: 30px; font-weight: 800; color: #1d4ed8; font-family: Consolas, monospace; margin: 10px 0 4px; }
+    .sub { font-size: 13px; color: #475569; }
+    button { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-weight: 600; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="status-row">
+      <span class="dot"></span>
+      <strong style="font-size:16px;">渲染进程正常运行中</strong>
+    </div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="sub">页面本次加载时间：<span id="bootTime"></span> | 存活秒数：<span id="uptime">0</span> 秒</div>
+  </div>
+
+  <div class="card">
+    <strong>交互状态验证</strong>
+    <div class="sub" style="margin-top:6px;">
+      点击上方红色按钮 <code>模拟渲染进程崩溃 (edge://crash)</code> 后，渲染进程会立即退出、此页面停止跳动并被 WPF 崩溃提示层接管；自动或手动恢复后，时钟与加载时间会重新开始计算。
+    </div>
+    <button onclick="document.getElementById('clicks').textContent = ++window._clicks">页面局部计数：<span id="clicks">0</span></button>
+  </div>
+
+  <script>
+    window._clicks = 0;
+    let sec = 0;
+    document.getElementById('bootTime').textContent = new Date().toLocaleTimeString();
+    function tick() {
+      document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+    }
+    tick();
+    setInterval(() => {
+      sec++;
+      tick();
+      document.getElementById('uptime').textContent = sec;
+    }, 1000);
+  </script>
+</body>
+</html>

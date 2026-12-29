@@ -1,0 +1,74 @@
+<UserControl x:Class="Demo.Views.Classic.BasicNavigationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="110" />
+        </Grid.RowDefinitions>
+
+        <!-- 场景说明 -->
+        <Border Style="{StaticResource InfoBannerStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="经典用法 1：基础导航、生命周期初始化与生产安全配置" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0,4,0,0"
+                           Text="适用场景：内嵌在线帮助文档、报表预览、企业内部门户、第三方 OAuth 登录页。核心要点：不在 XAML 直接写 Source，统一在代码中用共享 CoreWebView2Environment 调用 EnsureCoreWebView2Async，再按需裁剪 DevTools/右键菜单/缩放等浏览器能力。" />
+            </StackPanel>
+        </Border>
+
+        <!-- 导航控制条 -->
+        <Border Grid.Row="1" Style="{StaticResource DemoCardStyle}" Padding="10" Margin="0,0,0,8">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,8,0">
+                    <Button x:Name="BtnBack" Content="← 后退" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0" Click="BtnBack_Click" />
+                    <Button x:Name="BtnForward" Content="前进 →" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0" Click="BtnForward_Click" />
+                    <Button Content="刷新" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,6,0" Click="BtnReload_Click" />
+                    <Button Content="加载离线 HTML" Style="{StaticResource SuccessButtonStyle}" Margin="0,0,6,0" Click="BtnLoadHtml_Click" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                    <Button Content="前往" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,10,0" Click="BtnGo_Click" />
+                    <TextBlock Text="缩放:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{StaticResource TextSecondaryBrush}" />
+                    <Slider x:Name="ZoomSlider" Width="90" Minimum="0.5" Maximum="2.0" Value="1.0"
+                            VerticalAlignment="Center" ValueChanged="ZoomSlider_ValueChanged" />
+                    <TextBlock x:Name="TxtZoom" Text="100%" Width="42" VerticalAlignment="Center" Margin="6,0,0,0" />
+                </StackPanel>
+
+                <TextBox x:Name="TxtUrl" Style="{StaticResource InputBoxStyle}"
+                         Text="https://appassets.example/spa-app.html" KeyDown="TxtUrl_KeyDown" />
+            </DockPanel>
+        </Border>
+
+        <!-- 生产环境 Settings 开关 -->
+        <Border Grid.Row="2" Style="{StaticResource DemoCardStyle}" Padding="10,8" Margin="0,0,0,8">
+            <WrapPanel VerticalAlignment="Center">
+                <TextBlock Text="CoreWebView2.Settings 实时开关：" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <CheckBox x:Name="ChkDevTools" Content="允许 DevTools (F12)" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center" Click="SettingCheckBox_Changed" />
+                <CheckBox x:Name="ChkContextMenu" Content="允许默认右键菜单" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center" Click="SettingCheckBox_Changed" />
+                <CheckBox x:Name="ChkZoom" Content="允许 Ctrl+滚轮缩放" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center" Click="SettingCheckBox_Changed" />
+                <CheckBox x:Name="ChkStatusBar" Content="显示左下角链接状态栏" IsChecked="False" Margin="0,0,14,0" VerticalAlignment="Center" Click="SettingCheckBox_Changed" />
+                <CheckBox x:Name="ChkKeys" Content="允许浏览器内置快捷键" IsChecked="True" VerticalAlignment="Center" Click="SettingCheckBox_Changed" />
+            </WrapPanel>
+        </Border>
+
+        <!-- WebView2 宿主 -->
+        <Border Grid.Row="3" Style="{StaticResource DemoCardStyle}" Padding="0" Margin="0,0,0,8">
+            <Grid>
+                <wv2:WebView2 x:Name="Browser" />
+                <Border x:Name="LoadingMask" Background="#F8FAFC" Visibility="Visible">
+                    <TextBlock Text="正在异步初始化共享 CoreWebView2Environment..." HorizontalAlignment="Center" VerticalAlignment="Center"
+                               FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 实时事件日志 -->
+        <Border Grid.Row="4" Style="{StaticResource DemoCardStyle}" Padding="0">
+            <TextBox x:Name="TxtLog" Style="{StaticResource LogBoxStyle}" />
+        </Border>
+    </Grid>
+</UserControl>

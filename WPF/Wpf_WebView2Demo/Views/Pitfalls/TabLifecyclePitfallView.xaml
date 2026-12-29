@@ -1,0 +1,63 @@
+<UserControl x:Class="Demo.Views.Pitfalls.TabLifecyclePitfallView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="110" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource PitfallBannerStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="经典坑 3：TabControl 切换导致页面重绘/状态丢失、TrySuspendAsync 省资源与 Dispose 进程泄漏" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0,4,0,0"
+                           Text="根因：WPF TabControl 配合 ContentTemplate 时只复用一个 ContentPresenter，切 Tab 会卸载旧视觉树导致 WebView2 刷新、草稿和计时器全部清零！最佳实践：保活容器用 Visibility 切换 + 对后台 Tab 调 TrySuspendAsync() 挂起释放 CPU/内存 + 关闭时规范 Dispose()。" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource DemoCardStyle}" Padding="10" Margin="0,0,0,8">
+            <WrapPanel VerticalAlignment="Center">
+                <RadioButton x:Name="RbNaiveTab" Content="【坑复现】原生 TabControl (切 Tab 会重载重置)" GroupName="TabMode" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center" Checked="TabMode_Checked" />
+                <RadioButton x:Name="RbKeepAliveTab" Content="【最佳实践】保活容器 (Visibility 切换状态不丢)" GroupName="TabMode" Margin="0,0,14,0" VerticalAlignment="Center" Checked="TabMode_Checked" />
+                <CheckBox x:Name="ChkAutoSuspend" Content="后台 Tab 自动 TrySuspendAsync 挂起" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center" />
+                <Button Content="测试创建并规范 Dispose 临时实例" Style="{StaticResource SecondaryButtonStyle}" Click="BtnTestDispose_Click" />
+                <TextBlock x:Name="TxtProcCount" Text="" Margin="10,0,0,0" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Center" />
+            </WrapPanel>
+        </Border>
+
+        <!-- 模式对比容器 -->
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <!-- 隐藏的 1x1 宿主，用于规范测试临时 WebView2 实例创建与 Dispose -->
+            <Grid x:Name="DisposeTempHost" Width="1" Height="1" Opacity="0.01" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" />
+            <!-- 坑复现：原生 TabControl，每次切换 SelectionChanged 都重建 Content（模拟 ContentTemplate 卸载重建行为） -->
+            <Border x:Name="NaiveTabPanel" Style="{StaticResource DemoCardStyle}" Padding="8">
+                <TabControl x:Name="NaiveTabControl" SelectionChanged="NaiveTabControl_SelectionChanged">
+                    <TabItem Header="原生 Tab 1（切走再切回会重置！）" Tag="原生Tab1" />
+                    <TabItem Header="原生 Tab 2（切走再切回会重置！）" Tag="原生Tab2" />
+                </TabControl>
+            </Border>
+
+            <!-- 最佳实践：保活 Grid + Visibility 切换 + TrySuspendAsync -->
+            <Border x:Name="KeepAlivePanel" Style="{StaticResource DemoCardStyle}" Padding="8" Visibility="Collapsed">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button x:Name="BtnKeepTab1" Content="保活页签 1" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" Click="BtnKeepTab1_Click" />
+                        <Button x:Name="BtnKeepTab2" Content="保活页签 2" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,12,0" Click="BtnKeepTab2_Click" />
+                        <TextBlock x:Name="TxtSuspendState" Text="当前激活：页签 1" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <Grid>
+                        <wv2:WebView2 x:Name="KeepWebView1" Visibility="Visible" />
+                        <wv2:WebView2 x:Name="KeepWebView2" Visibility="Collapsed" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Style="{StaticResource DemoCardStyle}" Padding="0">
+            <TextBox x:Name="TxtLog" Style="{StaticResource LogBoxStyle}" />
+        </Border>
+    </Grid>
+</UserControl>

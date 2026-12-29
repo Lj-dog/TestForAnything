@@ -1,0 +1,71 @@
+<UserControl x:Class="Demo.Views.Pitfalls.UiAndInputPitfallView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="125" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource PitfallBannerStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="经典坑 4：暗色主题白屏闪烁、UI 线程同步死锁与快捷键被浏览器吞掉" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0,4,0,0"
+                           Text="高频体验坑：(1) 深色窗口内 WebView2 默认背景为纯白，初始化瞬间刺眼白屏 -> 设为 Transparent/深色 DefaultBackgroundColor；(2) WebMessageReceived 中写 ExecuteScriptAsync().Result 会立刻死锁 WPF UI 线程 -> 全链路 async/await + Dispatcher.InvokeAsync；(3) 网页获焦后 Ctrl+K/Esc/F5 被浏览器吞掉 -> PreviewKeyDown 精准拦截。" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource DemoCardStyle}" Padding="10" Margin="0,0,0,8">
+            <WrapPanel VerticalAlignment="Center">
+                <CheckBox x:Name="ChkDarkBg" Content="修复白屏（DefaultBackgroundColor = #0F172A）" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center" />
+                <Button Content="重建 WebView2 对比加载闪烁" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,14,0" Click="BtnRecreate_Click" />
+                <CheckBox x:Name="ChkInterceptShortcuts" Content="开启 WPF PreviewKeyDown 接管 Ctrl+K / Esc / F5" IsChecked="True" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBlock x:Name="TxtKeyBanner" Text="（聚焦网页输入框后按 Ctrl+K / Esc / F5 测试）"
+                           FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" />
+            </WrapPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.6*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 深色容器宿主 -->
+            <Border Background="#0F172A" CornerRadius="10" Padding="4">
+                <Grid x:Name="DarkHostGrid" Background="#0F172A" />
+            </Border>
+
+            <!-- 同步死锁原理反面/正面代码对照卡片 -->
+            <Border Grid.Column="2" Style="{StaticResource DemoCardStyle}" Padding="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="反面教材（严禁这样写，必死锁！）" FontWeight="Bold" Foreground="{StaticResource DangerBrush}" />
+                        <Border Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,4,0,10">
+                            <TextBlock FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap" Foreground="#991B1B"
+                                       Text="void OnWebMessageReceived(...) {&#x0a;  // ❌ 阻塞 WPF UI 线程等待 COM 回调&#x0a;  var r = webView.ExecuteScriptAsync(&quot;...&quot;).Result;&#x0a;}" />
+                        </Border>
+
+                        <TextBlock Text="推荐写法（全异步无死锁）" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" />
+                        <Border Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,4,0,10">
+                            <TextBlock FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap" Foreground="#065F46"
+                                       Text="void OnWebMessageReceived(...) {&#x0a;  // ✅ 释放当前事件栈，异步排回 UI 队列&#x0a;  _ = Dispatcher.InvokeAsync(async () => {&#x0a;    var r = await core.ExecuteScriptAsync(&quot;...&quot;);&#x0a;  });&#x0a;}" />
+                        </Border>
+
+                        <TextBlock Text="快捷键接管提示" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" />
+                        <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"
+                                   Text="WPF 版 WebView2 已把底层 AcceleratorKeyPressed 路由到控件的 PreviewKeyDown 事件；在其中将 e.Handled = true 即可阻止 F5 刷新或把 Ctrl+K 留给 WPF 全局命令面板。" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Style="{StaticResource DemoCardStyle}" Padding="0">
+            <TextBox x:Name="TxtLog" Style="{StaticResource LogBoxStyle}" />
+        </Border>
+    </Grid>
+</UserControl>

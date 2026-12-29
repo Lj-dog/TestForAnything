@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cookie / Profile 隔离状态页</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    body { margin: 0; padding: 14px; background: #f8fafc; color: #0f172a; font-size: 13px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    h3 { margin: 0 0 8px; font-size: 14px; color: #1e3a8a; }
+    .row { display: flex; gap: 6px; margin-top: 6px; }
+    input { flex: 1; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; }
+    button { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-weight: 600; }
+    pre { background: #0f172a; color: #a7f3d0; padding: 8px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-all; margin: 6px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3 id="profileLabel">当前页面存储状态</h3>
+    <div><strong>document.cookie：</strong></div>
+    <pre id="cookieOut">(空)</pre>
+    <div style="margin-top:8px;"><strong>localStorage.accountName：</strong></div>
+    <pre id="storageOut">(空)</pre>
+  </div>
+
+  <div class="card">
+    <h3>在当前 WebView2 内部写入本地状态</h3>
+    <div class="row">
+      <input id="acctInput" placeholder="输入账号名称（如 张三 / 店铺A）" />
+      <button onclick="saveLocal()">写入 Cookie & Storage</button>
+      <button style="background:#475569" onclick="refreshState()">刷新读取</button>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const label = params.get('profile') || '默认 Profile';
+    document.getElementById('profileLabel').textContent = `当前实例：${label}`;
+
+    function refreshState() {
+      document.getElementById('cookieOut').textContent = document.cookie || '(无 Cookie)';
+      document.getElementById('storageOut').textContent = localStorage.getItem('accountName') || '(无 localStorage)';
+    }
+
+    function saveLocal() {
+      const val = document.getElementById('acctInput').value.trim() || `${label}_User`;
+      document.cookie = `web_user=${encodeURIComponent(val)}; path=/; max-age=3600`;
+      localStorage.setItem('accountName', val);
+      refreshState();
+    }
+
+    window.refreshState = refreshState;
+    refreshState();
+  </script>
+</body>
+</html>

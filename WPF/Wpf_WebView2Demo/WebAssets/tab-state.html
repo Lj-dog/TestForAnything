@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tab 状态保活测试页</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    body { margin: 0; padding: 16px; background: #f8fafc; color: #0f172a; }
+    .banner { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .timer { font-size: 26px; font-weight: 800; color: #2563eb; }
+    textarea { width: 100%; height: 76px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; margin-top: 6px; }
+    .list { margin-top: 12px; }
+    .item { padding: 8px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <strong id="tabTitle">标签页</strong>
+    <div>页面已存活秒数（若切 Tab 后归零，说明 WebView2 被卸载重建了）：</div>
+    <div class="timer"><span id="sec">0</span> 秒</div>
+    <div style="font-size:12px; color:#64748b;">页面加载时刻：<span id="loadedAt"></span></div>
+  </div>
+
+  <label><strong>随便输入点草稿内容，再切换 Tab 看看会不会丢失：</strong></label>
+  <textarea placeholder="在这里输入文字，然后切换到另一个 Tab 再切回来..."></textarea>
+
+  <div class="list" id="scrollList"></div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    document.getElementById('tabTitle').textContent = params.get('name') || '测试页';
+    document.getElementById('loadedAt').textContent = new Date().toLocaleTimeString();
+
+    let s = 0;
+    setInterval(() => {
+      document.getElementById('sec').textContent = ++s;
+    }, 1000);
+
+    const list = document.getElementById('scrollList');
+    for (let i = 1; i <= 20; i++) {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.textContent = `长列表滚动测试项 #${i} —— 把滚动条拉到下面再切换 Tab 试试`;
+      list.appendChild(div);
+    }
+  </script>
+</body>
+</html>

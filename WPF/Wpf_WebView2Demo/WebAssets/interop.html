@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>JS ↔ C# 双向通信演示页</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    body { margin: 0; padding: 18px; background: #f8fafc; color: #0f172a; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    h2 { margin: 0 0 8px; font-size: 16px; color: #1e293b; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    input, textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 10px; font-size: 13px; }
+    button { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-weight: 600; }
+    button:hover { background: #1d4ed8; }
+    button.sec { background: #0f766e; }
+    button.sec:hover { background: #115e59; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #dbeafe; color: #1e40af; }
+    #log { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 10px; font-family: Consolas, monospace; font-size: 12px; height: 140px; overflow-y: auto; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>1. WebMessage 异步双向消息（推荐） <span class="badge">postMessage / WebMessageReceived</span></h2>
+    <div class="row">
+      <input id="msgInput" value="你好 WPF！我是前端发来的结构化 JSON 消息" style="flex:1; min-width: 240px;" />
+      <button onclick="sendToWpf()">发送给 WPF</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. HostObject 直接调用 C# 对象 <span class="badge">window.chrome.webview.hostObjects.desktopBridge</span></h2>
+    <div class="row">
+      <button class="sec" onclick="callHostSummary()">调用 GetMachineSummary()</button>
+      <button class="sec" onclick="callHostAdd()">调用 AddNumbers(18, 24)</button>
+      <button class="sec" onclick="callHostSave()">调用 SaveDraft()</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. 前端接收日志（来自 C# ExecuteScriptAsync / PostWebMessageAsJson）</h2>
+    <div id="log">等待消息交互...</div>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('log');
+    function appendLog(text) {
+      const now = new Date().toLocaleTimeString();
+      logEl.textContent = `[${now}] ${text}\n` + logEl.textContent;
+    }
+
+    // 暴露给 C# ExecuteScriptAsync 调用的函数
+    window.demoCalcFromWpf = function (name, count) {
+      const payload = {
+        greeting: `Hi ${name}`,
+        doubled: count * 2,
+        fromPage: document.title,
+        timestamp: new Date().toISOString()
+      };
+      appendLog(`[被 ExecuteScriptAsync 调用] name=${name}, count=${count}`);
+      return payload;
+    };
+
+    // 监听 C# PostWebMessageAsJson 发来的消息
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (event) => {
+        appendLog(`[收到 WPF WebMessage] ${JSON.stringify(event.data)}`);
+      });
+    }
+
+    function sendToWpf() {
+      const text = document.getElementById('msgInput').value;
+      const msg = { type: 'chat', text, sentAt: new Date().toLocaleTimeString() };
+      window.chrome.webview.postMessage(msg);
+      appendLog(`[已发往 WPF] ${JSON.stringify(msg)}`);
+    }
+
+    async function callHostSummary() {
+      try {
+        const bridge = window.chrome.webview.hostObjects.desktopBridge;
+        if (!bridge) {
+          appendLog('[提示] 当前页面未注入 desktopBridge（请使用“JS ↔ C# 双向通信”页面）');
+          return;
+        }
+        const appName = await bridge.AppName;
+        const summary = await bridge.GetMachineSummary();
+        appendLog(`[HostObject] AppName=${appName} | ${summary}`);
+      } catch (err) {
+        appendLog(`[HostObject 异常] ${err}`);
+      }
+    }
+
+    async function callHostAdd() {
+      try {
+        const bridge = window.chrome.webview.hostObjects.desktopBridge;
+        if (!bridge) {
+          appendLog('[提示] 当前页面未注入 desktopBridge');
+          return;
+        }
+        const sum = await bridge.AddNumbers(18, 24);
+        appendLog(`[HostObject] AddNumbers(18, 24) => ${sum}`);
+      } catch (err) {
+        appendLog(`[HostObject 异常] ${err}`);
+      }
+    }
+
+    async function callHostSave() {
+      try {
+        const bridge = window.chrome.webview.hostObjects.desktopBridge;
+        if (!bridge) {
+          appendLog('[提示] 当前页面未注入 desktopBridge');
+          return;
+        }
+        const reply = await bridge.SaveDraft('周报草稿', document.getElementById('msgInput').value);
+        appendLog(`[HostObject] SaveDraft => ${reply}`);
+      } catch (err) {
+        appendLog(`[HostObject 异常] ${err}`);
+      }
+    }
+  </script>
+</body>
+</html>

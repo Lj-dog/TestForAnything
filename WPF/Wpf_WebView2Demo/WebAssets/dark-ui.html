@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>深色主题、异步防死锁与快捷键测试页</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    body { margin: 0; padding: 18px; background: #0f172a; color: #e2e8f0; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+    h3 { margin: 0 0 8px; color: #38bdf8; font-size: 15px; }
+    button { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-weight: 600; margin-right: 8px; }
+    input { background: #0f172a; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 7px 10px; width: 260px; }
+    #echo { margin-top: 8px; font-family: Consolas, monospace; font-size: 12px; color: #a7f3d0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3>1. 深色背景无白屏测试</h3>
+    <p style="margin:0; font-size:13px; color:#cbd5e1;">先取消或勾选上方「修复白屏」，再点击「重建 WebView2 对比加载闪烁」，对比默认白色背景 vs 深色 DefaultBackgroundColor 的视觉差异。</p>
+  </div>
+
+  <div class="card">
+    <h3>2. 双向异步重入测试（不死锁）</h3>
+    <button onclick="requestAsyncCallback()">向 WPF 发消息并等待 WPF 异步回调 JS</button>
+    <div id="echo">等待测试...</div>
+  </div>
+
+  <div class="card">
+    <h3>3. 快捷键焦点测试</h3>
+    <p style="margin:0 0 8px; font-size:13px; color:#cbd5e1;">先点击下方输入框让焦点进入 WebView2，再按 <b>Ctrl+K</b>、<b>Esc</b> 或 <b>F5</b>，观察 WPF 侧日志是否成功接管。</p>
+    <input placeholder="点击这里聚焦到网页内部，再按 Ctrl+K / Esc" />
+  </div>
+
+  <script>
+    function requestAsyncCallback() {
+      document.getElementById('echo').textContent = '已发送请求给 WPF，等待 WPF 异步调用 onWpfAsyncReply...';
+      window.chrome.webview.postMessage({ type: 'async-roundtrip', sentAt: new Date().toLocaleTimeString() });
+    }
+    window.onWpfAsyncReply = function (msg) {
+      document.getElementById('echo').textContent = `收到 WPF 异步回调（UI 线程全程未阻塞）: ${msg}`;
+      return 'ACK_FROM_JS';
+    };
+  </script>
+</body>
+</html>

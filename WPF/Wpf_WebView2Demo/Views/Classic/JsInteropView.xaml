@@ -1,0 +1,39 @@
+<UserControl x:Class="Demo.Views.Classic.JsInteropView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="130" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource InfoBannerStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="经典用法 2：JS ↔ C# 双向通信（3 种主流方式对比）" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0,4,0,0"
+                           Text="适用场景：Hybrid 混合桌面应用（WPF 提供文件系统/硬件/数据库能力，前端负责复杂表单、图表、富文本编辑器）。推荐优先使用 PostWebMessageAsJson 构建异步消息总线，按需搭配 ExecuteScriptAsync 和 AddHostObjectToScript。" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource DemoCardStyle}" Padding="10" Margin="0,0,0,8">
+            <WrapPanel VerticalAlignment="Center">
+                <TextBox x:Name="TxtPayload" Style="{StaticResource InputBoxStyle}" Width="240" Margin="0,0,8,0"
+                         Text="来自 WPF 桌面端的数据包" />
+                <Button Content="方式1: ExecuteScriptAsync 调用 JS" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" Click="BtnExecScript_Click" />
+                <Button Content="方式2: PostWebMessageAsJson 推送" Style="{StaticResource SuccessButtonStyle}" Margin="0,0,8,0" Click="BtnPostMessage_Click" />
+                <Button Content="清空 WPF 日志" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClearLog_Click" />
+            </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource DemoCardStyle}" Padding="0" Margin="0,0,0,8">
+            <wv2:WebView2 x:Name="Browser" />
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource DemoCardStyle}" Padding="0">
+            <TextBox x:Name="TxtLog" Style="{StaticResource LogBoxStyle}" />
+        </Border>
+    </Grid>
+</UserControl>

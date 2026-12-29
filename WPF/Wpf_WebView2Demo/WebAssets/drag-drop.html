@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>文件拖拽陷阱与真实路径获取</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    body { margin: 0; padding: 18px; background: #f8fafc; color: #0f172a; }
+    .drop-zone {
+      border: 2px dashed #3b82f6;
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      background: #eff6ff;
+      transition: all 0.15s ease;
+    }
+    .drop-zone.over { background: #dbeafe; border-color: #1d4ed8; transform: scale(1.01); }
+    .drop-zone.pitfall { border-color: #ef4444; background: #fef2f2; }
+    .meta { margin-top: 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 13px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; font-size: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div id="dropZone" class="drop-zone">
+    <h2 style="margin:0 0 6px;">把任意本地文件（TXT / 图片 / PDF）拖到这里</h2>
+    <div id="modeHint" style="font-size:13px; color:#1e40af;">当前模式：安全拦截 + postMessageWithAdditionalObjects 传递真实路径给 C#</div>
+  </div>
+
+  <div class="meta">
+    <strong>前端视角（沙箱限制，仅可见文件名/大小，拿不到 C:\ 路径）：</strong>
+    <pre id="webResult">等待拖入文件...</pre>
+  </div>
+
+  <script>
+    let interceptEnabled = true;
+    const zone = document.getElementById('dropZone');
+    const hint = document.getElementById('modeHint');
+    const webResult = document.getElementById('webResult');
+
+    window.setDragInterceptMode = function (mode) {
+      // 兼容布尔值或三态字符串 ('smart' | 'disable' | 'pitfall')
+      const normalized = mode === true ? 'smart' : mode === false ? 'pitfall' : mode;
+      interceptEnabled = normalized === 'smart';
+      zone.classList.toggle('pitfall', normalized === 'pitfall');
+
+      if (normalized === 'disable') {
+        hint.textContent = '当前模式：【解法 A】AllowExternalDrop = false，外部文件已禁止拖入 WebView2';
+        hint.style.color = '#475569';
+      } else if (normalized === 'smart') {
+        hint.textContent = '当前模式：【推荐解法】安全拦截 + postMessageWithAdditionalObjects 传递真实路径给 C#';
+        hint.style.color = '#1e40af';
+      } else {
+        hint.textContent = '当前模式：【坑复现】未阻止默认 drop 行为！拖入 TXT/图片会直接覆盖整个当前页面！';
+        hint.style.color = '#b91c1c';
+      }
+    };
+
+    window.addEventListener('dragover', (e) => {
+      if (!interceptEnabled) return; // 坑：不 preventDefault 浏览器就会导航打开该文件
+      e.preventDefault();
+      zone.classList.add('over');
+    });
+
+    window.addEventListener('dragleave', () => zone.classList.remove('over'));
+
+    window.addEventListener('drop', (e) => {
+      zone.classList.remove('over');
+      if (!interceptEnabled) return; // 放任浏览器默认打开文件（演示页面被覆盖的坑）
+      e.preventDefault();
+
+      const files = Array.from(e.dataTransfer.files || []);
+      const webSummary = files.map(f => ({
+        name: f.name,
+        size: f.size,
+        type: f.type || '(unknown)',
+        webkitFullPath: f.path || '(浏览器沙箱隐藏了真实本地路径!)'
+      }));
+      webResult.textContent = JSON.stringify(webSummary, null, 2);
+
+      // 核心解法：使用 WebView2 专有 API 把 File 对象作为 AdditionalObjects 传给 C#
+      if (window.chrome && window.chrome.webview && files.length > 0) {
+        window.chrome.webview.postMessageWithAdditionalObjects(
+          { type: 'files-dropped', count: files.length },
+          files
+        );
+      }
+    });
+  </script>
+</body>
+</html>

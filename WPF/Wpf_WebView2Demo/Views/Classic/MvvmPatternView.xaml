@@ -1,0 +1,53 @@
+<UserControl x:Class="Demo.Views.Classic.MvvmPatternView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+             xmlns:mvvm="clr-namespace:Demo.Mvvm">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="130" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource InfoBannerStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="经典用法 5：MVVM 解耦封装模式（ViewModel 零 UI 引用，兼容 .NET Standard 2.0）" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0,4,0,0"
+                           Text="适用场景：大型企业 WPF 项目、ViewModel 位于 .NET Standard 2.0 共享类库且需要单元测试。通过 Attached Behavior（WebView2MvvmBehavior）将控件初始化与事件转为纯 IWebViewBridge 接口和 ICommand，View Code-Behind 无需任何业务逻辑。" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource DemoCardStyle}" Padding="10" Margin="0,0,0,8">
+            <StackPanel>
+                <WrapPanel VerticalAlignment="Center">
+                    <Button Content="切到通信页" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0"
+                            Command="{Binding NavigateInteropCommand}" />
+                    <Button Content="切到基础页" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,12,0"
+                            Command="{Binding NavigateSpaCommand}" />
+                    <TextBox Style="{StaticResource InputBoxStyle}" Width="220" Margin="0,0,8,0"
+                             Text="{Binding MessageToSend, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="VM 推送 WebMessage" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0"
+                            Command="{Binding SendMessageCommand}" />
+                    <Button Content="VM 读取页面标题" Style="{StaticResource SuccessButtonStyle}"
+                            Command="{Binding QueryPageTitleCommand}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding StatusText}" Margin="0,6,0,0" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+            </StackPanel>
+        </Border>
+
+        <!-- 纯 XAML 附加属性绑定，Code-Behind 零业务代码 -->
+        <Border Grid.Row="2" Style="{StaticResource DemoCardStyle}" Padding="0" Margin="0,0,0,8">
+            <wv2:WebView2 x:Name="Browser"
+                          mvvm:WebView2MvvmBehavior.Bridge="{Binding WebBridge}"
+                          mvvm:WebView2MvvmBehavior.TargetUrl="{Binding TargetUrl}"
+                          mvvm:WebView2MvvmBehavior.WebMessageCommand="{Binding WebMessageReceivedCommand}"
+                          mvvm:WebView2MvvmBehavior.NavigationCompletedCommand="{Binding NavigationCompletedCommand}" />
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource DemoCardStyle}" Padding="0">
+            <TextBox Style="{StaticResource LogBoxStyle}" Text="{Binding LogText, Mode=OneWay}" />
+        </Border>
+    </Grid>
+</UserControl>

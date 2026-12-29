@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>虚拟主机与请求拦截 SPA 示例</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="panel">
+    <h1>虚拟主机离线 SPA 应用</h1>
+    <p>通过 <code>SetVirtualHostNameToFolderMapping</code> 将本地目录映射为标准 HTTPS 域名，无需启动本地 HTTP 端口即可正常使用 ES Module、Fetch、LocalStorage 与 Cookie。</p>
+    <span id="esmStatus" class="pill">检测 ES Module 中...</span>
+  </div>
+
+  <div class="panel">
+    <h1>测试 WebResourceRequested 本地 API 拦截</h1>
+    <p>点击下方按钮，请求并不会真正访问外网，而是被 C# 端 <code>WebResourceRequested</code> 实时接管并返回自定义响应或 403 拦截。</p>
+    <div class="actions">
+      <button id="btnFetchApi">请求虚拟 API (/api/system-info)</button>
+      <button id="btnFetchBlocked" class="alt">请求受保护/拦截资源 (/blocked/secret.json)</button>
+    </div>
+    <pre id="apiOutput">点击上方按钮测试 C# 自定义响应...</pre>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

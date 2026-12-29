@@ -1,0 +1,39 @@
+<UserControl x:Class="Demo.Views.Pitfalls.DragDropPitfallView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="130" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource PitfallBannerStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="经典坑 6：文件拖拽陷阱（拖入直接覆盖页面 + 拿不到真实本地路径）与官方解法" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0,4,0,0"
+                           Text="高频痛点：(1) 默认向 WebView2 拖入本地 TXT/图片/PDF 会直接跳转打开文件、冲掉当前业务页；(2) 前端沙箱 JS 的 drop 事件拿不到 C:\ 完整路径。最佳实践：只需禁用拖入时设 AllowExternalDrop=false；若需前端接收文件并获取真实路径，使用 window.chrome.webview.postMessageWithAdditionalObjects 配合 C# e.AdditionalObjects (CoreWebView2File.Path)！" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource DemoCardStyle}" Padding="10" Margin="0,0,0,8">
+            <WrapPanel VerticalAlignment="Center">
+                <RadioButton x:Name="RbSmartDrop" Content="【推荐解法】拦截默认跳转 + 获取真实路径 (CoreWebView2File.Path)" GroupName="DropMode" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center" Checked="DropMode_Checked" />
+                <RadioButton x:Name="RbDisableDrop" Content="【解法 A】AllowExternalDrop = false 禁止外部拖入" GroupName="DropMode" Margin="0,0,14,0" VerticalAlignment="Center" Checked="DropMode_Checked" />
+                <RadioButton x:Name="RbPitfallDrop" Content="【坑复现】放任默认行为（拖入文件直接覆盖页面）" GroupName="DropMode" Margin="0,0,14,0" VerticalAlignment="Center" Checked="DropMode_Checked" />
+                <Button Content="生成示例文件并打开目录" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" Click="BtnCreateSampleFile_Click" />
+                <Button Content="回到拖拽测试页" Style="{StaticResource SecondaryButtonStyle}" Click="BtnResetPage_Click" />
+            </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource DemoCardStyle}" Padding="0" Margin="0,0,0,8">
+            <wv2:WebView2 x:Name="Browser" />
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource DemoCardStyle}" Padding="0">
+            <TextBox x:Name="TxtLog" Style="{StaticResource LogBoxStyle}" />
+        </Border>
+    </Grid>
+</UserControl>

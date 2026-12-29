@@ -1,0 +1,67 @@
+<UserControl x:Class="Demo.Views.Classic.WindowDownloadPdfView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="120" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource InfoBannerStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="经典用法 4：新窗口接管、下载拦截、截图与静默导出 PDF" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0,4,0,0"
+                           Text="适用场景：禁止 target=_blank 弹出不受控 Edge 窗口（改为当前页/应用内子窗/系统浏览器打开）、静默管理下载路径与进度、把 HTML 报表直接导出为 PDF 或截图。" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource DemoCardStyle}" Padding="10" Margin="0,0,0,8">
+            <WrapPanel VerticalAlignment="Center">
+                <TextBlock Text="NewWindowRequested 策略：" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox x:Name="CmbNewWindowPolicy" Width="210" SelectedIndex="0" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <ComboBoxItem Content="1. 在当前 WebView2 内跳转" />
+                    <ComboBoxItem Content="2. 用受控 WPF 子窗口托管 (Deferral)" />
+                    <ComboBoxItem Content="3. 交给系统默认浏览器打开" />
+                </ComboBox>
+                <CheckBox x:Name="ChkSilentDownload" Content="静默重定向下载到导出目录" IsChecked="True" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <Button Content="截图预览 (CapturePreview)" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" Click="BtnCapture_Click" />
+                <Button Content="静默导出 PDF" Style="{StaticResource SuccessButtonStyle}" Margin="0,0,8,0" Click="BtnExportPdf_Click" />
+                <Button Content="打开导出目录" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" Click="BtnOpenOutput_Click" />
+                <Button Content="回到测试页" Style="{StaticResource SecondaryButtonStyle}" Click="BtnResetPage_Click" />
+            </WrapPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource DemoCardStyle}" Padding="0">
+                <wv2:WebView2 x:Name="Browser" />
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource DemoCardStyle}" Padding="10">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="CapturePreviewAsync 截图预览" Style="{StaticResource GroupHeaderStyle}" />
+                    <Border Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6">
+                        <Grid>
+                            <TextBlock x:Name="TxtPreviewHint" Text="点击上方「截图预览」按钮查看结果"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" TextAlignment="Center" Margin="12" />
+                            <Image x:Name="ImgPreview" Stretch="Uniform" />
+                        </Grid>
+                    </Border>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Style="{StaticResource DemoCardStyle}" Padding="0">
+            <TextBox x:Name="TxtLog" Style="{StaticResource LogBoxStyle}" />
+        </Border>
+    </Grid>
+</UserControl>
